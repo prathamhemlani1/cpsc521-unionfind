@@ -8,7 +8,7 @@
 #   scripts/bench.sh                     # full sweep (~30-60 min on thetis)
 #   QUICK=1 scripts/bench.sh             # small graphs, ~1 min smoke test
 #   THREADS="1 16 64" BACKENDS=omp REPS=3 scripts/bench.sh
-#   FIND=halve,hao scripts/bench.sh      # base vs Hao's compaction only
+#   FIND=halve,improved scripts/bench.sh # base vs the improved compaction
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -18,7 +18,7 @@ LOG=${OUT%.csv}.log
 THREADS=${THREADS:-"1 2 4 8 16 24 32 48 64"}
 REPS=${REPS:-5}
 BACKENDS=${BACKENDS:-"omp parlay"}
-FIND=${FIND:-all}           # e.g. FIND=halve,hao to compare just those two
+FIND=${FIND:-all}           # e.g. FIND=halve,improved to compare just those two
 
 if [ "${QUICK:-0}" = "1" ]; then
   GRAPHS=("gnm 1000000 5000000" "rmat 20 5000000" "grid 1000 1000" "tree 1000000 0")

@@ -9,7 +9,7 @@
 //       star: a = n (all edges touch vertex 0), b ignored (pass 0)
 //   options:
 //       --seed S                     graph + relabel seed (default 1)
-//       --find NAME[,NAME...]        none|split|halve|hao|all (default halve)
+//       --find NAME[,NAME...]        none|split|halve|improved|all (default halve)
 //       --reps R                     timed repetitions per variant (default 1)
 //       --seq                        also time the sequential SeqUF baseline
 //       --check                      check every run against BFS
@@ -18,7 +18,7 @@
 // Threads: OMP_NUM_THREADS (bin/par_cc) or PARLAY_NUM_THREADS (bin/par_cc_parlay).
 // Output: CSV rows on stdout (one per run), human-readable notes on stderr.
 //   backend,threads,graph,n,m,seed,algo,rep,seconds,ok
-//   algo = seq | none | split | halve | hao;  ok = 1 pass, 0 fail, -1 not checked
+//   algo = seq | none | split | halve | improved;  ok = 1 pass, 0 fail, -1 not checked
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -33,7 +33,7 @@
 
 static void usage() {
     std::fprintf(stderr,
-        "usage: par_cc <gnm|grid|rmat|tree|star> <a> <b> [--seed S] [--find none|split|halve|hao|all or a,b,...]\n"
+        "usage: par_cc <gnm|grid|rmat|tree|star> <a> <b> [--seed S] [--find none|split|halve|improved|all or a,b,...]\n"
         "              [--reps R] [--seq] [--check] [--header]\n");
     std::exit(2);
 }
@@ -59,9 +59,9 @@ int main(int argc, char** argv) {
         else usage();
     }
 
-    // --find takes one name, a comma-separated list (e.g. halve,hao), or all.
+    // --find takes one name, a comma-separated list (e.g. halve,improved), or all.
     std::vector<FindKind> kinds;
-    const FindKind every[] = {FindKind::None, FindKind::Splitting, FindKind::Halving, FindKind::Hao};
+    const FindKind every[] = {FindKind::None, FindKind::Splitting, FindKind::Halving, FindKind::Improved};
     std::string list = find_arg + ",";
     for (size_t start = 0, comma; (comma = list.find(',', start)) != std::string::npos; start = comma + 1) {
         std::string name = list.substr(start, comma - start);

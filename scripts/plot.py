@@ -22,10 +22,10 @@ import matplotlib.ticker as ticker
 import pandas as pd
 
 # Categorical colours by Find variant, fixed order (validated palette slots 1-4).
-ALGO_COLOR = {"none": "#257de0", "split": "#f47230", "halve": "#00b894", "hao": "#f2a600"}
+ALGO_COLOR = {"none": "#257de0", "split": "#f47230", "halve": "#00b894", "improved": "#f2a600"}
 ALGO_LABEL = {"none": "no compaction", "split": "splitting", "halve": "halving",
-              "hao": "Hao's compaction"}
-ALGO_MARKER = {"none": "o", "split": "s", "halve": "^", "hao": "D"}
+              "improved": "improved compaction"}
+ALGO_MARKER = {"none": "o", "split": "s", "halve": "^", "improved": "D"}
 BACKEND_STYLE = {"omp": "-", "parlay": "--"}
 BACKEND_LABEL = {"omp": "OpenMP", "parlay": "ParlayLib"}
 TEXT = "#191919"

@@ -5,21 +5,21 @@
 // - ID = index (vertices are randomly relabelled beforehand), so
 //   "link the smaller ID under the larger" is an integer comparison.
 // - unite / same_set follow the paper; find has three swappable
-//   compaction variants (paper Algs 1, 4, 5). Add new variants (e.g. Hao's
+//   compaction variants (paper Algs 1, 4, 5). Add new variants (e.g. the
 //   improvement) as a new FindKind value plus one case in find().
 // - Memory order: the default (sequentially consistent) everywhere.
 #include <atomic>
 #include <cstdint>
 #include <vector>
 
-enum class FindKind { None, Splitting, Halving, Hao };
+enum class FindKind { None, Splitting, Halving, Improved };
 
 inline const char* find_kind_name(FindKind k) {
     switch (k) {
         case FindKind::None:      return "none";
         case FindKind::Splitting: return "split";
         case FindKind::Halving:   return "halve";
-        case FindKind::Hao:       return "hao";
+        case FindKind::Improved:  return "improved";
     }
     return "?";
 }
@@ -40,7 +40,7 @@ struct ConcUF {
             case FindKind::None:      return find_none(x);
             case FindKind::Splitting: return find_splitting(x);
             case FindKind::Halving:   return find_halving(x);
-            case FindKind::Hao:       return find_hao(x);
+            case FindKind::Improved:  return find_improved(x);
         }
         return find_none(x);
     }
@@ -122,14 +122,14 @@ private:
         }
     }
 
-    // Hao's compaction improvement.
+    // Improved compaction (the course-project improvement).
     // PLACEHOLDER: currently an exact copy of find_halving, so everything
-    // builds, passes the stress test, and shows up in the benchmark as "hao".
+    // builds, passes the stress test, and shows up in the benchmark as "improved".
     // Replace the body with the new compaction. Keep the rules of Lemma 1:
     //   - only CAS a non-root's parent, expecting its current value;
     //   - only replace a parent with one of its ancestors;
     //   - return a node whose parent is itself.
-    uint32_t find_hao(uint32_t x) {
+    uint32_t find_improved(uint32_t x) {
         uint32_t u = x;
         while (true) {
             uint32_t v = parent[u].load();
