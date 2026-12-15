@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -u
 BIN=${BIN:-bin/par_cc}
 THREADS=${THREADS:-"1 2 4 8 16 32 64"}
