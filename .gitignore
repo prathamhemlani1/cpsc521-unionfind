@@ -2,3 +2,4 @@ bin/
 *.o
 *.csv
 __pycache__/
+third_party/
