@@ -12,13 +12,14 @@
 #include <cstdint>
 #include <vector>
 
-enum class FindKind { None, Splitting, Halving };
+enum class FindKind { None, Splitting, Halving, Hao };
 
 inline const char* find_kind_name(FindKind k) {
     switch (k) {
         case FindKind::None:      return "none";
         case FindKind::Splitting: return "split";
         case FindKind::Halving:   return "halve";
+        case FindKind::Hao:       return "hao";
     }
     return "?";
 }
@@ -39,6 +40,7 @@ struct ConcUF {
             case FindKind::None:      return find_none(x);
             case FindKind::Splitting: return find_splitting(x);
             case FindKind::Halving:   return find_halving(x);
+            case FindKind::Hao:       return find_hao(x);
         }
         return find_none(x);
     }
@@ -117,6 +119,25 @@ private:
             uint32_t expected = v;
             parent[u].compare_exchange_strong(expected, w);   // may fail; that's fine
             u = parent[u].load();   // = w if our CAS won; else whatever replaced v
+        }
+    }
+
+    // Hao's compaction improvement.
+    // PLACEHOLDER: currently an exact copy of find_halving, so everything
+    // builds, passes the stress test, and shows up in the benchmark as "hao".
+    // Replace the body with the new compaction. Keep the rules of Lemma 1:
+    //   - only CAS a non-root's parent, expecting its current value;
+    //   - only replace a parent with one of its ancestors;
+    //   - return a node whose parent is itself.
+    uint32_t find_hao(uint32_t x) {
+        uint32_t u = x;
+        while (true) {
+            uint32_t v = parent[u].load();
+            uint32_t w = parent[v].load();
+            if (v == w) return v;
+            uint32_t expected = v;
+            parent[u].compare_exchange_strong(expected, w);
+            u = parent[u].load();
         }
     }
 };

@@ -34,5 +34,5 @@ for T in $THREADS; do
   done
 done
 echo "=============================="
-echo "STRESS SUMMARY: $pass passed, $fail failed  (each = 3 Find variants x $REPS reps)"
+echo "STRESS SUMMARY: $pass passed, $fail failed  (each = every Find variant x $REPS reps)"
 [ $fail -eq 0 ]

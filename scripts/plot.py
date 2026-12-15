@@ -21,10 +21,11 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 import pandas as pd
 
-# Categorical colours by Find variant, fixed order (validated palette slots 1-3).
-ALGO_COLOR = {"none": "#257de0", "split": "#f47230", "halve": "#00b894"}
-ALGO_LABEL = {"none": "no compaction", "split": "splitting", "halve": "halving"}
-ALGO_MARKER = {"none": "o", "split": "s", "halve": "^"}
+# Categorical colours by Find variant, fixed order (validated palette slots 1-4).
+ALGO_COLOR = {"none": "#257de0", "split": "#f47230", "halve": "#00b894", "hao": "#f2a600"}
+ALGO_LABEL = {"none": "no compaction", "split": "splitting", "halve": "halving",
+              "hao": "Hao's compaction"}
+ALGO_MARKER = {"none": "o", "split": "s", "halve": "^", "hao": "D"}
 BACKEND_STYLE = {"omp": "-", "parlay": "--"}
 BACKEND_LABEL = {"omp": "OpenMP", "parlay": "ParlayLib"}
 TEXT = "#191919"
@@ -103,7 +104,7 @@ def title(ax, g, d):
 
 def legend(fig, axes):
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=min(len(l), 3), frameon=False,
+    fig.legend(h, l, loc="lower center", ncol=min(len(l), 4), frameon=False,
                fontsize=8.5, labelcolor=TEXT)
 
 

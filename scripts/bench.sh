@@ -8,6 +8,7 @@
 #   scripts/bench.sh                     # full sweep (~30-60 min on thetis)
 #   QUICK=1 scripts/bench.sh             # small graphs, ~1 min smoke test
 #   THREADS="1 16 64" BACKENDS=omp REPS=3 scripts/bench.sh
+#   FIND=halve,hao scripts/bench.sh      # base vs Hao's compaction only
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -17,6 +18,7 @@ LOG=${OUT%.csv}.log
 THREADS=${THREADS:-"1 2 4 8 16 24 32 48 64"}
 REPS=${REPS:-5}
 BACKENDS=${BACKENDS:-"omp parlay"}
+FIND=${FIND:-all}           # e.g. FIND=halve,hao to compare just those two
 
 if [ "${QUICK:-0}" = "1" ]; then
   GRAPHS=("gnm 1000000 5000000" "rmat 20 5000000" "grid 1000 1000" "tree 1000000 0")
@@ -37,7 +39,7 @@ mkdir -p results
 # Record the machine and the code version next to the results.
 {
   echo "date: $(date)"; echo "host: $(hostname)"; echo "git: $(git rev-parse --short HEAD)"
-  echo "uptime: $(uptime)"; echo "threads: $THREADS  reps: $REPS  backends: $BACKENDS"
+  echo "uptime: $(uptime)"; echo "threads: $THREADS  reps: $REPS  backends: $BACKENDS  find: $FIND"
   echo "graphs:"; printf '  %s\n' "${GRAPHS[@]}"
   echo; lscpu; echo; lscpu -e 2>/dev/null || true; echo; free -g 2>/dev/null || true
 } > "${OUT%.csv}_machine.txt"
@@ -65,7 +67,7 @@ for g in "${GRAPHS[@]}"; do
       # 32-63, so threads 1-32 get 32 distinct cores on both sockets and
       # 33-64 share cores (see the lscpu -e table in the _machine.txt file).
       OMP_NUM_THREADS=$T OMP_PLACES=threads OMP_PROC_BIND=close PARLAY_NUM_THREADS=$T \
-        $BIN $g --find all --reps $REPS $extra >> "$OUT" 2>> "$LOG"
+        $BIN $g --find $FIND --reps $REPS $extra >> "$OUT" 2>> "$LOG"
     done
   done
 done
