@@ -1,5 +1,6 @@
 bin/
 *.o
 *.csv
+!results/*.csv
 __pycache__/
 third_party/
