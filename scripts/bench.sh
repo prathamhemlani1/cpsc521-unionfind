@@ -60,9 +60,10 @@ for g in "${GRAPHS[@]}"; do
         extra="--seq"
       fi
       echo "$(date +%H:%M:%S)  [$g]  $be  threads=$T $extra"
-      # OpenMP threads are pinned in order (OMP_PLACES=threads, close), so on
-      # thetis threads 1-16 share socket 0, 17-32 add socket 1, 33-64 are
-      # hyperthreads (check the lscpu -e table in the _machine.txt file).
+      # OpenMP threads are pinned in order (OMP_PLACES=threads, close). thetis
+      # numbers CPUs alternating between sockets and puts hyperthread twins at
+      # 32-63, so threads 1-32 get 32 distinct cores on both sockets and
+      # 33-64 share cores (see the lscpu -e table in the _machine.txt file).
       OMP_NUM_THREADS=$T OMP_PLACES=threads OMP_PROC_BIND=close PARLAY_NUM_THREADS=$T \
         $BIN $g --find all --reps $REPS $extra >> "$OUT" 2>> "$LOG"
     done

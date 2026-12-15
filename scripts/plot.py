@@ -62,8 +62,11 @@ def style_axes(ax):
 
 
 def mark_hardware(ax, max_threads):
-    # thetis: 16 cores per socket, 32 physical cores, 64 hardware threads.
-    for x, label in ((16, "2nd socket"), (32, "hyperthreads")):
+    # thetis: 2 sockets x 16 cores; CPUs alternate sockets (even = socket 0,
+    # odd = socket 1) and CPUs 32-63 are hyperthread twins of 0-31. Threads
+    # are pinned in order, so both sockets are in use from 2 threads, and
+    # beyond 32 threads they start sharing physical cores.
+    for x, label in ((32, "hyperthreads"),):
         if x < max_threads:
             ax.axvline(x, color="#bbbbbb", linewidth=1, linestyle=":")
             ax.text(x, 1.0, " " + label, transform=ax.get_xaxis_transform(),
