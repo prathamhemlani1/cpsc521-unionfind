@@ -1,0 +1,4 @@
+bin/
+*.o
+*.csv
+__pycache__/
