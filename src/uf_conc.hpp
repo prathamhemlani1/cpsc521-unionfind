@@ -122,22 +122,33 @@ private:
         }
     }
 
-    // Improved compaction (the course-project improvement).
-    // PLACEHOLDER: currently an exact copy of find_halving, so everything
-    // builds, passes the stress test, and shows up in the benchmark as "improved".
-    // Replace the body with the new compaction. Keep the rules of Lemma 1:
-    //   - only CAS a non-root's parent, expecting its current value;
-    //   - only replace a parent with one of its ancestors;
-    //   - return a node whose parent is itself.
+    // Improved compaction: slow/fast pointers, midpoint to root.
+    // `fast` climbs two levels per step to find the root; `slow` climbs one
+    // level per step, so when fast reaches the root, slow is about halfway up
+    // the path. One CAS then points slow straight at the root, giving every
+    // node below it a shortcut over the top half. One write per Find (halving
+    // and splitting write on every step).
+    // Safe by Lemma 1: IDs increase going up, so p < root means p is still
+    // below root on slow's path, and p -> root moves slow to an ancestor.
     uint32_t find_improved(uint32_t x) {
-        uint32_t u = x;
+        uint32_t slow = x;
+        uint32_t fast = x;
+        uint32_t root;
         while (true) {
-            uint32_t v = parent[u].load();
+            uint32_t v = parent[fast].load();
             uint32_t w = parent[v].load();
-            if (v == w) return v;
-            uint32_t expected = v;
-            parent[u].compare_exchange_strong(expected, w);
-            u = parent[u].load();
+            if (v == w) {
+                root = v;
+                break;
+            }
+            fast = w;                        // two steps up
+            slow = parent[slow].load();      // one step up
         }
+        uint32_t p = parent[slow].load();
+        if (p < root) {
+            uint32_t expected = p;
+            parent[slow].compare_exchange_strong(expected, root);  // may fail; that's fine
+        }
+        return root;
     }
 };
