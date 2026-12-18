@@ -104,7 +104,8 @@ def title(ax, g, d):
 
 def legend(fig, axes):
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=min(len(l), 4), frameon=False,
+    n_algos = len({lab.split(" (")[0] for lab in l})   # one column per Find variant
+    fig.legend(h, l, loc="lower center", ncol=max(1, n_algos), frameon=False,
                fontsize=8.5, labelcolor=TEXT)
 
 
@@ -170,7 +171,38 @@ def main():
     fig.savefig(base + "_time.png", dpi=160)
     plt.close(fig)
 
-    # 3. Summary table.
+    # 3. Improved vs halving (only if both were run): time(halve) / time(improved).
+    if {"improved", "halve"} <= set(par.algo):
+        piv = par.pivot_table(index=["graph", "backend", "threads"], columns="algo",
+                              values="seconds")
+        piv["ratio"] = piv["halve"] / piv["improved"]
+        piv = piv.reset_index()
+        fig, axes = panels(len(graphs))
+        for ax, g in zip(axes, graphs):
+            d = piv[piv.graph == g]
+            for be in sorted(d.backend.unique(), key=lambda b: list(BACKEND_STYLE).index(b)):
+                sd = d[d.backend == be].sort_values("threads")
+                ax.plot(sd.threads, sd.ratio, color=ALGO_COLOR["improved"],
+                        linestyle=BACKEND_STYLE[be], linewidth=2, marker=ALGO_MARKER["improved"],
+                        markersize=5, markeredgecolor="white", markeredgewidth=1,
+                        label=BACKEND_LABEL[be])
+            ax.axhline(1.0, color=TEXT_2, linewidth=1)
+            mark_hardware(ax, max_t)
+            ax.set_xlabel("threads")
+            ax.set_ylabel("halving time / improved time")
+            ax.set_xlim(0, max_t + 2)
+            ax.set_ylim(bottom=0)
+            title(ax, g, par[par.graph == g])
+            style_axes(ax)
+        h, l = axes[0].get_legend_handles_labels()
+        fig.legend(h, l, loc="lower center", ncol=len(l), frameon=False, fontsize=8.5,
+                   labelcolor=TEXT, title="grey line = same speed as halving; above it, improved compaction is faster",
+                   title_fontsize=8.5)
+        fig.tight_layout(rect=(0, 0.09, 1, 1))
+        fig.savefig(base + "_improved_vs_halving.png", dpi=160)
+        plt.close(fig)
+
+    # 4. Summary table.
     out = par[["graph", "n", "m", "backend", "algo", "threads", "seconds", "seq_seconds", "speedup"]]
     out = out.sort_values(["graph", "backend", "algo", "threads"])
     out.to_csv(base + "_summary.csv", index=False, float_format="%.6f")
